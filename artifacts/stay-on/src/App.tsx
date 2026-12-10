@@ -103,16 +103,16 @@ function SkeletonGrid() { return <div className="grid gap-x-6 gap-y-9 sm:grid-co
 
 function StayCard({ stay }: { stay: StaySummary }) {
   const [saved, setSaved] = useState(false);
-  return <Link href={`/stay/${stay.id}`} className="stay-card group block rounded-[22px] outline-none focus-visible:ring-2 focus-visible:ring-[#315f55]" data-testid={`card-stay-${stay.id}`}>
-    <div className="relative aspect-[1.35] overflow-hidden rounded-[22px] bg-[#d9e1d7]">
-      {stay.imageUrl ? <img src={stay.imageUrl} alt={stay.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.035]"/> : <div className="grid h-full place-items-center bg-[radial-gradient(circle_at_70%_30%,#f5d9b9,#b9cec2_65%,#6f9182)]"><BedDouble className="text-white/75" size={43}/></div>}
-      <span className="absolute left-3 top-3 rounded-full bg-[#fbf9f4]/90 px-3 py-1.5 text-[11px] font-bold text-[#465950]">{stay.category === 'hotel' ? '호텔' : stay.category === 'motel' ? '모텔' : '펜션'}</span>
-      <button type="button" onClick={e => { e.preventDefault(); e.stopPropagation(); setSaved(!saved); }} aria-label={saved ? '찜 해제' : '찜하기'} data-testid={`button-save-${stay.id}`} className={`absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-[#fbf9f4]/90 transition ${saved ? 'text-[#d16b59]' : 'text-[#42544d] hover:text-[#d16b59]'}`}><Heart size={17} fill={saved ? 'currentColor' : 'none'}/></button>
+  return <Link href={`/stay/${stay.id}`} className="group block outline-none focus-visible:ring-2 focus-visible:ring-[#315f55] rounded-xl" data-testid={`card-stay-${stay.id}`}>
+    <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#e8e6df]">
+      {stay.imageUrl ? <img src={stay.imageUrl} alt={stay.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]"/> : <div className="grid h-full place-items-center bg-[linear-gradient(165deg,#e4e9e2,#c3cfc5_60%,#a9b9ad)]"><BedDouble className="text-[#315f55]/35" size={38} strokeWidth={1.25}/></div>}
+      <span className="absolute left-3 top-3 rounded-full bg-white/92 px-3 py-1 text-[11px] font-medium tracking-[.02em] text-[#1d2320]">{stay.category === 'hotel' ? '호텔' : stay.category === 'motel' ? '모텔' : '펜션'}</span>
+      <button type="button" onClick={e => { e.preventDefault(); e.stopPropagation(); setSaved(!saved); }} aria-label={saved ? '찜 해제' : '찜하기'} data-testid={`button-save-${stay.id}`} className={`absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/92 transition ${saved ? 'text-[#b8966a]' : 'text-[#1d2320] hover:text-[#b8966a]'}`}><Heart size={16} strokeWidth={1.5} fill={saved ? 'currentColor' : 'none'}/></button>
     </div>
-    <div className="px-1 pt-3">
-      <div className="flex items-start justify-between gap-3"><h3 className="line-clamp-1 text-[16px] font-bold tracking-[-.02em]">{stay.name}</h3><span className="flex shrink-0 items-center gap-1 text-sm font-semibold"><Star size={14} fill="#c98e4f" stroke="#c98e4f"/>{Number(stay.rating || 0).toFixed(1)}</span></div>
-      <p className="mt-1 text-sm text-[#78837d]">{stay.city} · {stay.reviewCount ?? 0}개 후기</p>
-      <p className="mt-2.5 text-sm"><strong className="text-[16px]">{money(stay.rooms?.[0]?.pricePerNight || 0)}</strong><span className="text-[#78837d]"> / 1박부터</span></p>
+    <div className="pt-4">
+      <div className="flex items-start justify-between gap-3"><h3 className="line-clamp-1 text-[15px] font-medium tracking-[-.01em] text-[#1d2320]">{stay.name}</h3><span className="flex shrink-0 items-center gap-1 text-[13px] text-[#1d2320]"><Star size={13} strokeWidth={1.5} fill="#b8966a" stroke="#b8966a"/>{Number(stay.rating || 0).toFixed(1)}</span></div>
+      <p className="mt-1 text-[13px] text-[#7a817d]">{stay.city} · 후기 {stay.reviewCount ?? 0}개</p>
+      <p className="mt-3 text-[15px] text-[#1d2320]"><span className="font-semibold">{money(stay.rooms?.[0]?.pricePerNight || 0)}</span><span className="text-[13px] text-[#7a817d]"> / 1박</span></p>
     </div>
   </Link>;
 }
@@ -127,52 +127,44 @@ function HomePage() {
   const params = useMemo(() => ({ ...(appliedCity ? { city: appliedCity } : {}), ...(category ? { category: category as 'hotel'|'motel'|'pension' } : {}), ...(guests ? { guests: Number(guests) } : {}) }), [appliedCity, category, guests]);
   const { data: stays, isLoading, isError, refetch } = useListStays(params);
   const popularCities = ['서울', '부산', '제주', '강릉', '전주'];
+  const fieldLabel = 'block text-[11px] font-medium tracking-[.12em] text-[#7a817d]';
   return <><Header/><main>
-    <section className="relative overflow-x-clip bg-[#e9eee6]">
-      <div className="container-shell relative grid min-h-[540px] items-center gap-8 py-14 md:grid-cols-[1fr_.9fr] md:py-20">
-        <div className="fade-up relative z-10">
-          <p className="eyebrow mb-5 flex items-center gap-2"><Sparkles size={14}/> 머무는 순간의 발견</p>
-          <h1 className="serif max-w-[600px] text-[46px] font-extrabold leading-[1.13] text-[#263d36] sm:text-[58px] lg:text-[68px]">이번 여행,<br/><span className="text-[#477b6d]">좋은 잠자리</span>부터.</h1>
-          <p className="mt-5 max-w-md text-[16px] leading-7 text-[#62726b]">취향에 맞는 숙소를 찾고, 편안한 여행을 시작해요.<br className="hidden sm:block"/> 머물 곳을 고르는 일이 조금 더 쉬워지도록.</p>
-          <div className="mt-8 flex flex-wrap gap-2.5">{popularCities.map((c, i) => <button key={c} onClick={() => {setCity(c);setAppliedCity(c);}} data-testid={`button-city-${i}`} className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${appliedCity === c ? 'border-[#315f55] bg-[#315f55] text-white' : 'border-[#cdd9d0] bg-[#f8faf6]/75 text-[#4b6258] hover:border-[#789789]'}`}>{c}</button>)}</div>
-        </div>
-        <div className="relative mx-auto h-[330px] w-full max-w-[470px] md:h-[400px]">
-          <div className="absolute inset-[8%_2%_0_6%] rotate-[-3deg] rounded-[46%_46%_18%_18%] bg-[#d5b38c]"/>
-          <div className="absolute inset-[12%_5%_5%_10%] overflow-hidden rounded-[46%_46%_18%_18%] border-[10px] border-[#f5eee1] bg-[#b4c9bc] shadow-[0_25px_60px_rgba(44,70,59,.2)]">
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,#d9e7d9_0%,#a5c2b2_56%,#657f70_100%)]"/>
-            <div className="absolute left-[12%] top-[19%] h-[49%] w-[34%] rounded-t-full bg-[#eee3d0]"/>
-            <div className="absolute left-[17%] top-[26%] h-[39%] w-[24%] rounded-t-full bg-[#9ab9ad]"/>
-            <div className="absolute right-[13%] top-[34%] h-[40%] w-[33%] rounded-t-[48%] bg-[#f3e8d7]"/>
-            <div className="absolute right-[18%] top-[41%] h-[32%] w-[23%] rounded-t-[50%] bg-[#adc5b7]"/>
-            <div className="absolute bottom-0 h-[28%] w-full bg-[#61796c]"/>
-            <div className="absolute bottom-[13%] left-[34%] h-[40%] w-[29%] rounded-t-full bg-[#f8f2e8] shadow-[0_8px_0_#9b7659]"/>
-            <div className="absolute bottom-[13%] left-[38%] h-[28%] w-[21%] rounded-t-full bg-[#d1b293]"/>
-            <div className="absolute bottom-0 h-[10%] w-full bg-[#d7b794]"/>
-          </div>
-          <div className="absolute bottom-[3%] left-[0%] rounded-2xl bg-[#fffdf8] p-4 shadow-lg"><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#e8f0e8] text-[#477b6d]"><ShieldCheck size={20}/></span><div><p className="text-sm font-bold text-[#344a42]">믿을 수 있는 숙소</p><p className="mt-0.5 text-xs text-[#7b8781]">편안한 예약, 꼼꼼한 정보</p></div></div></div>
-          <div className="absolute right-[-2%] top-[15%] rounded-full bg-[#fbf4e8] px-4 py-3 text-xs font-bold text-[#896844] shadow-md">가벼운 여행의 시작</div>
+    <section className="relative isolate overflow-x-clip bg-[#1d2320] text-white">
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_15%,#3f6e61_0%,#24322d_45%,#1d2320_75%)]"/>
+      <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-[#1d2320] to-transparent"/>
+      <div className="container-shell grid min-h-[600px] content-center pb-44 pt-24 md:pt-32">
+        <div className="fade-up max-w-2xl">
+          <p className="text-[11px] font-medium uppercase tracking-[.24em] text-[#c9a877]">Curated Stays</p>
+          <h1 className="mt-6 text-[44px] font-light leading-[1.08] tracking-[-.04em] sm:text-[60px] lg:text-[72px]">좋은 잠자리로<br/>완성되는 여행</h1>
+          <p className="mt-6 max-w-md text-[15px] leading-7 text-white/65">엄선한 호텔, 모텔, 펜션에서 머무는 하루를 찾아보세요.</p>
+          <div className="mt-9 flex flex-wrap gap-2">{popularCities.map((c, i) => <button key={c} onClick={() => {setCity(c);setAppliedCity(c);}} data-testid={`button-city-${i}`} className={`rounded-full border px-4 py-1.5 text-[13px] transition ${appliedCity === c ? 'border-white bg-white text-[#1d2320]' : 'border-white/25 text-white/80 hover:border-white/70 hover:text-white'}`}>{c}</button>)}</div>
         </div>
       </div>
-      <div className="container-shell relative z-10 -mb-10">
-        <form onSubmit={e=>{e.preventDefault();setAppliedCity(city.trim());}} className="grid gap-2 rounded-[22px] border border-[#e7e1d7] bg-[#fffdf8] p-3 shadow-[0_16px_40px_rgba(47,67,57,.12)] md:grid-cols-[1.3fr_1fr_1fr_auto] md:gap-0 md:p-2">
-          <label className="flex items-center gap-3 rounded-2xl px-4 py-3 hover:bg-[#f7f5ef]"><MapPin className="shrink-0 text-[#477b6d]" size={19}/><span className="min-w-0 flex-1"><span className="block text-[11px] font-bold text-[#728079]">어디로 떠나세요?</span><input value={city} onChange={e=>setCity(e.target.value)} placeholder="도시 또는 숙소명" className="mt-1 w-full bg-transparent text-sm font-semibold outline-none placeholder:font-normal placeholder:text-[#a0a8a1]" data-testid="input-city"/></span></label>
-          <label className="flex items-center gap-3 rounded-2xl px-4 py-3 hover:bg-[#f7f5ef] md:border-l md:border-[#eee8de]"><CalendarDays className="shrink-0 text-[#477b6d]" size={19}/><span><span className="block text-[11px] font-bold text-[#728079]">체크인 · 체크아웃</span><span className="mt-1 block text-sm font-semibold">날짜 선택은 숙소에서</span></span></label>
-          <div className="flex items-center gap-3 rounded-2xl px-4 py-3 hover:bg-[#f7f5ef] md:border-l md:border-[#eee8de]"><Users className="shrink-0 text-[#477b6d]" size={19}/><span className="flex-1"><span className="block text-[11px] font-bold text-[#728079]">인원</span><select value={guests} onChange={e=>setGuests(e.target.value)} className="mt-1 w-full bg-transparent text-sm font-semibold outline-none" data-testid="select-guests"><option value="">인원 무관</option>{[1,2,3,4,5,6].map(n=><option value={n} key={n}>{n}명</option>)}</select></span><button type="button" className="text-[#829087]" onClick={()=>setFilterOpen(!filterOpen)} aria-label="필터" data-testid="button-filter"><SlidersHorizontal size={17}/></button></div>
-          <button className="flex items-center justify-center gap-2 rounded-[16px] bg-[#315f55] px-7 py-4 text-sm font-bold text-white transition hover:bg-[#264d44] md:px-8" data-testid="button-search"><Search size={17}/> 숙소 찾기</button>
+      <div className="container-shell relative z-10 -mt-32 pb-20">
+        <form onSubmit={e=>{e.preventDefault();setAppliedCity(city.trim());}} className="grid gap-px overflow-hidden rounded-2xl bg-[#e6e3dc] shadow-[0_30px_70px_rgba(0,0,0,.28)] md:grid-cols-[1.3fr_1fr_1fr_auto]">
+          <label className="flex cursor-text items-center gap-3 bg-white px-6 py-5"><MapPin className="shrink-0 text-[#315f55]" size={18} strokeWidth={1.5}/><span className="min-w-0 flex-1"><span className={fieldLabel}>어디로 떠나세요?</span><input value={city} onChange={e=>setCity(e.target.value)} placeholder="도시 또는 숙소명" className="mt-1 w-full bg-transparent text-[15px] font-medium text-[#1d2320] outline-none placeholder:font-normal placeholder:text-[#a6aca8]" data-testid="input-city"/></span></label>
+          <label className="flex cursor-pointer items-center gap-3 bg-white px-6 py-5"><CalendarDays className="shrink-0 text-[#315f55]" size={18} strokeWidth={1.5}/><span><span className={fieldLabel}>체크인 · 체크아웃</span><span className="mt-1 block text-[15px] font-medium text-[#1d2320]">날짜 선택은 숙소에서</span></span></label>
+          <div className="flex items-center gap-3 bg-white px-6 py-5"><Users className="shrink-0 text-[#315f55]" size={18} strokeWidth={1.5}/><span className="flex-1"><span className={fieldLabel}>인원</span><select value={guests} onChange={e=>setGuests(e.target.value)} className="mt-1 w-full bg-transparent text-[15px] font-medium text-[#1d2320] outline-none" data-testid="select-guests"><option value="">인원 무관</option>{[1,2,3,4,5,6].map(n=><option value={n} key={n}>{n}명</option>)}</select></span><button type="button" className="text-[#7a817d] hover:text-[#1d2320]" onClick={()=>setFilterOpen(!filterOpen)} aria-label="필터" data-testid="button-filter"><SlidersHorizontal size={16} strokeWidth={1.5}/></button></div>
+          <button className="flex items-center justify-center gap-2 bg-[#315f55] px-10 py-5 text-[14px] font-medium tracking-[.02em] text-white transition hover:bg-[#264d44]" data-testid="button-search"><Search size={16} strokeWidth={1.5}/> 숙소 찾기</button>
         </form>
-        {filterOpen && <div className="mt-2 flex flex-wrap items-center gap-2 rounded-2xl border border-[#e7e1d7] bg-[#fffdf8] p-4 shadow-lg"><span className="mr-2 text-sm font-bold">숙소 유형</span>{[['','전체'],['hotel','호텔'],['motel','모텔'],['pension','펜션']].map(([v,l])=><button type="button" key={v} onClick={()=>setCategory(v)} className={`rounded-full px-4 py-2 text-sm font-semibold ${category===v?'bg-[#315f55] text-white':'bg-[#f2efe8] text-[#5c6963]'}`} data-testid={`filter-${v||'all'}`}>{l}</button>)}<button type="button" onClick={()=>{setCategory('');setGuests('');setAppliedCity('');setCity('');}} className="ml-auto text-sm font-semibold text-[#718079] underline">초기화</button></div>}
+        {filterOpen && <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl bg-white p-5 shadow-lg"><span className="mr-2 text-[13px] font-medium text-[#1d2320]">숙소 유형</span>{[['','전체'],['hotel','호텔'],['motel','모텔'],['pension','펜션']].map(([v,l])=><button type="button" key={v} onClick={()=>setCategory(v)} className={`rounded-full px-4 py-1.5 text-[13px] transition ${category===v?'bg-[#315f55] text-white':'bg-[#f1f0eb] text-[#4f5a55] hover:bg-[#e8e6df]'}`} data-testid={`filter-${v||'all'}`}>{l}</button>)}<button type="button" onClick={()=>{setCategory('');setGuests('');setAppliedCity('');setCity('');}} className="ml-auto text-[13px] text-[#7a817d] underline underline-offset-4 hover:text-[#1d2320]">초기화</button></div>}
       </div>
     </section>
-    <section className="container-shell pt-24">
-      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-        <div><p className="eyebrow">머물고 싶은 곳</p><h2 className="serif mt-2 text-3xl font-extrabold tracking-tight">{appliedCity ? `${appliedCity}의 숙소` : '지금 많이 찾는 숙소'}</h2><p className="mt-2 text-sm text-[#78837d]">좋은 하루를 만들어 줄 공간을 골라보세요.</p></div>
-        <button onClick={()=>setFilterOpen(!filterOpen)} className="flex items-center gap-2 rounded-full border border-[#e3ddd2] bg-[#fffdf8] px-4 py-2.5 text-sm font-semibold text-[#53615b] hover:bg-[#f4f0e8]" data-testid="button-open-filter"><SlidersHorizontal size={15}/> 필터 <ChevronDown size={14}/></button>
+    <section className="container-shell pb-28 pt-6">
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-[#e6e3dc] pb-6">
+        <div><p className="text-[11px] font-medium uppercase tracking-[.22em] text-[#b8966a]">Stays</p><h2 className="mt-3 text-[28px] font-light tracking-[-.03em] text-[#1d2320] sm:text-[34px]">{appliedCity ? `${appliedCity}의 숙소` : '지금 많이 찾는 숙소'}</h2><p className="mt-2 text-[14px] text-[#7a817d]">하루를 편안하게 만들어 줄 공간을 골라보세요.</p></div>
+        <button onClick={()=>setFilterOpen(!filterOpen)} className="flex items-center gap-2 rounded-full border border-[#d9d6cc] px-4 py-2 text-[13px] text-[#1d2320] transition hover:border-[#1d2320]" data-testid="button-open-filter"><SlidersHorizontal size={14} strokeWidth={1.5}/> 필터 <ChevronDown size={14} strokeWidth={1.5}/></button>
       </div>
-      {isLoading ? <SkeletonGrid/> : isError ? <div className="rounded-3xl border border-[#e8e0d5] bg-[#fffdf8] px-6 py-14 text-center"><CircleHelp className="mx-auto text-[#789789]" size={30}/><p className="mt-4 font-bold">숙소를 불러오지 못했어요</p><p className="mt-2 text-sm text-[#78837d]">잠시 후 다시 시도해 주세요.</p><Button onClick={()=>refetch()} className="mt-5 bg-[#315f55]">다시 불러오기</Button></div>
-      : stays?.length ? <div className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">{stays.map(stay=><StayCard key={stay.id} stay={stay}/>)}</div>
-      : <div className="rounded-[26px] bg-[#f0eee6] px-6 py-16 text-center"><div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#fffdf8] text-[#6e8b7c]"><MapPin/></div><h3 className="mt-5 text-lg font-bold">아직 등록된 숙소가 없어요</h3><p className="mt-2 text-sm text-[#78837d]">다른 지역을 검색하거나, 조금 뒤에 다시 찾아주세요.</p><button onClick={()=>{setAppliedCity('');setCity('');setCategory('');}} className="mt-5 text-sm font-bold text-[#315f55] underline">전체 숙소 보기</button></div>}
+      {isLoading ? <SkeletonGrid/> : isError ? <div className="rounded-2xl border border-[#e6e3dc] bg-white px-6 py-16 text-center"><CircleHelp className="mx-auto text-[#7a817d]" size={28} strokeWidth={1.25}/><p className="mt-4 text-[15px] font-medium text-[#1d2320]">숙소를 불러오지 못했어요</p><p className="mt-2 text-[13px] text-[#7a817d]">잠시 후 다시 시도해 주세요.</p><Button onClick={()=>refetch()} className="mt-6 rounded-full bg-[#315f55] px-6">다시 불러오기</Button></div>
+      : stays?.length ? <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">{stays.map(stay=><StayCard key={stay.id} stay={stay}/>)}</div>
+      : <div className="rounded-2xl bg-[#f1f0eb] px-6 py-20 text-center"><div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-white text-[#315f55]"><MapPin size={18} strokeWidth={1.5}/></div><h3 className="mt-6 text-[17px] font-medium text-[#1d2320]">아직 등록된 숙소가 없어요</h3><p className="mt-2 text-[13px] text-[#7a817d]">다른 지역을 검색하거나, 조금 뒤에 다시 찾아주세요.</p><button onClick={()=>{setAppliedCity('');setCity('');setCategory('');}} className="mt-6 text-[13px] font-medium text-[#315f55] underline underline-offset-4">전체 숙소 보기</button></div>}
     </section>
-    <section className="container-shell mt-20"><div className="relative overflow-hidden rounded-[28px] bg-[#315f55] px-7 py-10 text-[#f9f5e9] md:flex md:items-center md:justify-between md:px-12 md:py-11"><div><p className="eyebrow !text-[#c8d9c9]">파트너와 함께</p><h2 className="serif mt-3 text-3xl font-extrabold">좋은 공간을 알리고 싶으신가요?</h2><p className="mt-2 text-sm text-[#d2ded4]">스테이온에서 새로운 손님을 만나보세요.</p></div><Link href="/partner" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#f5f0e5] px-6 py-3 text-sm font-bold text-[#315f55] transition hover:bg-white md:mt-0">파트너 등록하기 <ArrowRight size={16}/></Link><div className="pointer-events-none absolute -right-4 -top-20 h-52 w-52 rounded-full border border-white/10"/><div className="pointer-events-none absolute -right-[-66px] -top-10 h-64 w-64 rounded-full border border-white/10"/></div></section>
+    <section className="container-shell pb-24">
+      <div className="flex flex-col items-start justify-between gap-8 rounded-2xl bg-[#1d2320] px-8 py-12 text-white md:flex-row md:items-center md:px-14">
+        <div><p className="text-[11px] font-medium uppercase tracking-[.22em] text-[#c9a877]">Partners</p><h2 className="mt-3 text-[26px] font-light tracking-[-.03em] sm:text-[30px]">좋은 공간을 알리고 싶으신가요?</h2><p className="mt-2 text-[14px] text-white/60">스테이온에서 새로운 손님을 만나보세요.</p></div>
+        <Link href="/partner" className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[14px] font-medium text-[#1d2320] transition hover:bg-[#f1f0eb]">파트너 등록하기 <ArrowRight size={15} strokeWidth={1.5}/></Link>
+      </div>
+    </section>
   </main><Footer healthy={!!health.data?.status}/></>;
 }
 
