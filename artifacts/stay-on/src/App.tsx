@@ -74,6 +74,7 @@ const clerkAppearance = {
 const money = (value: number) => `${new Intl.NumberFormat('ko-KR').format(value)}원`;
 const dates = (s: string) => s ? new Date(`${s}T00:00:00`).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' }) : '';
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const nextDay = (ymd: string) => { const d = new Date(`${ymd}T00:00:00`); d.setDate(d.getDate() + 1); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const plusDate = (days: number) => { const d = new Date(); d.setDate(d.getDate() + days); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
 function Brand({ inverse = false }: { inverse?: boolean }) {
@@ -139,6 +140,8 @@ function HomePage() {
   const [appliedCity, setAppliedCity] = useState('');
   const [category, setCategory] = useState('');
   const [guests, setGuests] = useState('');
+  const [searchCheckIn, setSearchCheckIn] = useState(plusDate(7));
+  const [searchCheckOut, setSearchCheckOut] = useState(plusDate(8));
   const [filterOpen, setFilterOpen] = useState(false);
   const params = useMemo(() => ({ ...(appliedCity ? { city: appliedCity } : {}), ...(category ? { category: category as 'hotel'|'motel'|'pension' } : {}), ...(guests ? { guests: Number(guests) } : {}) }), [appliedCity, category, guests]);
   const { data: stays, isLoading, isError, refetch } = useListStays(params);
@@ -157,9 +160,9 @@ function HomePage() {
         </div>
       </div>
       <div className="container-shell relative z-10 -mt-32 pb-20">
-        <form onSubmit={e=>{e.preventDefault();setAppliedCity(city.trim());}} className="grid gap-px overflow-hidden rounded-2xl bg-[#e6e3dc] shadow-[0_30px_70px_rgba(0,0,0,.28)] md:grid-cols-[1.3fr_1fr_1fr_auto]">
+        <form onSubmit={e=>{e.preventDefault();setAppliedCity(city.trim());}} className="grid gap-px overflow-hidden rounded-2xl bg-[#e6e3dc] shadow-[0_30px_70px_rgba(0,0,0,.28)] md:grid-cols-[1.2fr_1.3fr_1fr_auto]">
           <label className="flex cursor-text items-center gap-3 bg-white px-6 py-5"><MapPin className="shrink-0 text-[#315f55]" size={18} strokeWidth={1.5}/><span className="min-w-0 flex-1"><span className={fieldLabel}>어디로 떠나세요?</span><input value={city} onChange={e=>setCity(e.target.value)} placeholder="도시 또는 숙소명" className="mt-1 w-full bg-transparent text-[15px] font-medium text-[#1d2320] outline-none placeholder:font-normal placeholder:text-[#a6aca8]" data-testid="input-city"/></span></label>
-          <label className="flex cursor-pointer items-center gap-3 bg-white px-6 py-5"><CalendarDays className="shrink-0 text-[#315f55]" size={18} strokeWidth={1.5}/><span><span className={fieldLabel}>체크인 · 체크아웃</span><span className="mt-1 block text-[15px] font-medium text-[#1d2320]">날짜 선택은 숙소에서</span></span></label>
+          <div className="flex items-center gap-3 bg-white px-6 py-5"><CalendarDays className="shrink-0 text-[#315f55]" size={18} strokeWidth={1.5}/><label className="min-w-0 flex-1"><span className={fieldLabel}>체크인</span><input type="date" min={today()} value={searchCheckIn} onChange={e=>{const v=e.target.value; setSearchCheckIn(v); if (v && searchCheckOut <= v) setSearchCheckOut(nextDay(v));}} className="mt-1 w-full bg-transparent text-[15px] font-medium text-[#1d2320] outline-none" data-testid="input-search-check-in"/></label><label className="min-w-0 flex-1"><span className={fieldLabel}>체크아웃</span><input type="date" min={searchCheckIn} value={searchCheckOut} onChange={e=>setSearchCheckOut(e.target.value)} className="mt-1 w-full bg-transparent text-[15px] font-medium text-[#1d2320] outline-none" data-testid="input-search-check-out"/></label></div>
           <div className="flex items-center gap-3 bg-white px-6 py-5"><Users className="shrink-0 text-[#315f55]" size={18} strokeWidth={1.5}/><span className="flex-1"><span className={fieldLabel}>인원</span><select value={guests} onChange={e=>setGuests(e.target.value)} className="mt-1 w-full bg-transparent text-[15px] font-medium text-[#1d2320] outline-none" data-testid="select-guests"><option value="">인원 무관</option>{[1,2,3,4,5,6].map(n=><option value={n} key={n}>{n}명</option>)}</select></span><button type="button" className="text-[#7a817d] hover:text-[#1d2320]" onClick={()=>setFilterOpen(!filterOpen)} aria-label="필터" data-testid="button-filter"><SlidersHorizontal size={16} strokeWidth={1.5}/></button></div>
           <button className="flex items-center justify-center gap-2 bg-[#315f55] px-10 py-5 text-[14px] font-medium tracking-[.02em] text-white transition hover:bg-[#264d44]" data-testid="button-search"><Search size={16} strokeWidth={1.5}/> 숙소 찾기</button>
         </form>
