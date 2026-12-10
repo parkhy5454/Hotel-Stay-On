@@ -36,22 +36,38 @@ const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 function stripBase(path: string) { return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path; }
 const clerkAppearance = {
   theme: shadcn, cssLayerName: 'clerk',
-  options: { logoPlacement: 'inside' as const, logoLinkUrl: basePath || '/', logoImageUrl: `${window.location.origin}${basePath}/logo.svg` },
+  options: { logoPlacement: 'none' as const },
   variables: {
-    colorPrimary: '#315f55', colorForeground: '#25322f', colorMutedForeground: '#718079', colorDanger: '#bb5148',
-    colorBackground: '#fffdf8', colorInput: '#f7f4ed', colorInputForeground: '#25322f', colorNeutral: '#25322f',
-    fontFamily: "'DM Sans', sans-serif", borderRadius: '1rem',
+    colorPrimary: '#1d2320', colorForeground: '#1d2320', colorMutedForeground: '#7a817d', colorDanger: '#a4483f',
+    colorBackground: '#ffffff', colorInput: '#ffffff', colorInputForeground: '#1d2320', colorNeutral: '#1d2320',
+    fontFamily: "'DM Sans', sans-serif", borderRadius: '0.75rem',
   },
   elements: {
-    rootBox: 'w-full flex justify-center', cardBox: 'bg-[#fffdf8] rounded-3xl w-full max-w-[440px] !overflow-visible',
-    card: '!shadow-none !border-0 !bg-transparent !rounded-none !px-8 !py-10 !w-full', footer: '!shadow-none !border-0 !bg-transparent !rounded-none',
-    headerTitle: 'text-[#25322f] font-bold', headerSubtitle: 'text-[#718079]', socialButtonsBlockButtonText: 'text-[#25322f]',
-    formFieldLabel: 'text-[#25322f]', footerActionLink: 'text-[#315f55]', footerActionText: 'text-[#718079]',
-    dividerText: 'text-[#718079]', identityPreviewEditButton: 'text-[#315f55]', formFieldSuccessText: 'text-[#315f55]',
-    alertText: 'text-[#25322f]', logoBox: 'mb-2', logoImage: 'max-h-10', socialButtonsBlockButton: 'border-[#e8e2d8] bg-[#fffdf8]',
-    formButtonPrimary: 'bg-[#315f55] hover:bg-[#264c44]', formFieldInput: 'bg-[#f7f4ed] border-[#e7dfd2] text-[#25322f]',
-    footerAction: 'text-[#718079]', dividerLine: 'bg-[#e7dfd2]', alert: 'bg-[#fff4ef]', otpCodeFieldInput: 'bg-[#f7f4ed]',
-    formFieldRow: 'mb-4', main: 'gap-5',
+    rootBox: 'w-full flex justify-center',
+    cardBox: 'w-full max-w-[400px] bg-transparent shadow-none border-0 rounded-none !overflow-visible',
+    card: '!shadow-none !border-0 !bg-transparent !rounded-none !px-0 !py-0 !w-full gap-6',
+    header: 'items-start text-left',
+    headerTitle: 'text-[#1d2320] text-[28px] font-light tracking-[-.03em] text-left',
+    headerSubtitle: 'text-[#7a817d] text-[14px] leading-6 text-left',
+    socialButtonsBlockButton: 'h-12 rounded-xl border border-[#e6e3dc] bg-white shadow-none hover:bg-[#f7f6f2] transition',
+    socialButtonsBlockButtonText: 'text-[#1d2320] text-[14px] font-medium',
+    dividerRow: 'my-2',
+    dividerLine: 'bg-[#e6e3dc]',
+    dividerText: 'text-[12px] text-[#a6aca8]',
+    formFieldLabel: 'text-[13px] font-medium text-[#1d2320]',
+    formFieldInput: 'h-12 rounded-xl bg-white border border-[#e6e3dc] text-[#1d2320] text-[15px] shadow-none focus:border-[#315f55] focus:ring-0',
+    formButtonPrimary: 'h-12 rounded-xl bg-[#1d2320] hover:bg-[#315f55] text-[15px] font-medium shadow-none normal-case',
+    footer: '!shadow-none !border-0 !bg-transparent !rounded-none !px-0 !pt-2',
+    footerAction: 'text-[#7a817d] text-[13px]',
+    footerActionLink: 'text-[#1d2320] font-medium underline-offset-4',
+    footerActionText: 'text-[#7a817d] text-[13px]',
+    identityPreviewEditButton: 'text-[#315f55]',
+    formFieldSuccessText: 'text-[#315f55]',
+    alertText: 'text-[#1d2320]',
+    alert: 'bg-[#fbefeb] rounded-xl',
+    otpCodeFieldInput: 'rounded-xl bg-white border-[#e6e3dc]',
+    formFieldRow: 'mb-1',
+    main: 'gap-6',
   },
 };
 
@@ -340,10 +356,10 @@ function PartnerRoute() {
   return <><Show when="signed-in"><PartnerDashboard/></Show><Show when="signed-out"><Redirect to="/sign-in"/></Show></>;
 }
 function SignInPage() {
-  return <main className="grid min-h-[100dvh] place-items-center bg-[#eef1e9] px-4 py-10"><div className="absolute left-6 top-6"><Brand/></div><div className="w-full max-w-[440px]"><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`}/></div></main>;
+  return <main className="grid min-h-[100dvh] place-items-center bg-[#f7f6f2] px-6 py-16"><div className="absolute left-6 top-6"><Brand/></div><div className="w-full max-w-[400px]"><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`}/></div></main>;
 }
 function SignUpPage() {
-  return <main className="grid min-h-[100dvh] place-items-center bg-[#eef1e9] px-4 py-10"><div className="absolute left-6 top-6"><Brand/></div><div className="w-full max-w-[440px]"><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`}/></div></main>;
+  return <main className="grid min-h-[100dvh] place-items-center bg-[#f7f6f2] px-6 py-16"><div className="absolute left-6 top-6"><Brand/></div><div className="w-full max-w-[400px]"><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`}/></div></main>;
 }
 function ClerkQueryClientCacheInvalidator() {
   const { addListener } = useClerk();
